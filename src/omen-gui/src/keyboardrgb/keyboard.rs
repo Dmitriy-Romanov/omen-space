@@ -29,6 +29,65 @@ fn sync_parsed_rgb(keys: &[KeyGeom], key_colors: &HashMap<String, String>, parse
 
 pub type AnimCallback = Rc<dyn Fn(&str, f64)>;
 
+/// Keycap layout explicitly chosen by the user, if any.
+fn saved_keycap_layout() -> Option<KeyboardLayout> {
+    let home = std::env::var("HOME").ok()?;
+    let path = format!("{home}/.config/omenspace/settings.json");
+    let text = std::fs::read_to_string(path).ok()?;
+    let json: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let raw = json.get("keycap_layout").and_then(|v| v.as_str())?;
+    if raw.eq_ignore_ascii_case("auto") {
+        return None;
+    }
+    Some(KeyboardLayout::from_saved(raw))
+}
+
+fn save_keycap_layout(layout: KeyboardLayout) {
+    let Ok(home) = std::env::var("HOME") else {
+        return;
+    };
+    let path = format!("{home}/.config/omenspace/settings.json");
+    if let Some(dir) = std::path::Path::new(&path).parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let mut value: serde_json::Value = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+    value["keycap_layout"] = serde_json::json!(layout.code());
+    if let Ok(text) = serde_json::to_string_pretty(&value) {
+        let _ = std::fs::write(path, text);
+    }
+}
+
+fn save_keycap_layout_auto() {
+    let Ok(home) = std::env::var("HOME") else {
+        return;
+    };
+    let path = format!("{home}/.config/omenspace/settings.json");
+    let mut value: serde_json::Value = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+    value["keycap_layout"] = serde_json::json!("auto");
+    if let Ok(text) = serde_json::to_string_pretty(&value) {
+        let _ = std::fs::write(path, text);
+    }
+}
+
+/// Label shown for the layout currently in effect (Auto or an explicit one).
+fn layout_label_text(explicit: bool, layout: KeyboardLayout) -> String {
+    if explicit {
+        layout.code().to_uppercase()
+    } else {
+        format!(
+            "{} ({})",
+            crate::i18n::t("kb_layout_auto"),
+            layout.code().to_uppercase()
+        )
+    }
+}
+
 pub fn build_interactive_keyboard(
     detected_mode: KeyboardMode,
     zone_colors: Rc<RefCell<Vec<String>>>,
@@ -136,10 +195,13 @@ pub fn build_interactive_keyboard(
     let globals = Rc::new(RefCell::new(KeyboardGlobals::from_snapshot(
         state_json_opt.as_ref(),
     )));
-    // Automatically match keycap labels to the active desktop/system layout (display only).
-    let layout_labels: Rc<RefCell<HashMap<String, String>>> = Rc::new(RefCell::new(
-        KeyboardLayout::detect_system().keycap_labels(),
-    ));
+    // Keycap labels (display only). The system layout is a good default, but it
+    // describes what the keys *type*, not what is printed on them - a German
+    // keyboard used with a us/ru layout would get US labels. An explicit choice
+    // therefore wins over detection.
+    let layout_now = saved_keycap_layout().unwrap_or_else(KeyboardLayout::detect_system);
+    let layout_labels: Rc<RefCell<HashMap<String, String>>> =
+        Rc::new(RefCell::new(layout_now.keycap_labels()));
 
     let top_bar = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
@@ -527,6 +589,62 @@ pub fn build_interactive_keyboard(
     let hovered_key = Rc::new(RefCell::new(None::<String>));
 
     let keys_draw = keys_rc.clone();
+    // Keycap-layout picker. The first entry keeps automatic detection; picking a
+    // concrete one overrides it, which is the only way to get German labels on a
+    // German keyboard running a us/ru layout.
+    {
+        let explicit_now = saved_keycap_layout().is_some();
+        let auto_lbl = format!(
+            "{} ({})",
+            crate::i18n::t("kb_layout_auto"),
+            KeyboardLayout::detect_system().code().to_uppercase()
+        );
+        // Index 0 is Auto, 1..=5 are the concrete layouts in enum order.
+        let mut items = vec![auto_lbl];
+        items.extend(
+            ["EN", "DE", "TR-Q", "IT", "ES"]
+                .iter()
+                .map(|s| (*s).to_string()),
+        );
+        let refs: Vec<&str> = items.iter().map(|s| s.as_str()).collect();
+        let layout_dd = gtk::DropDown::builder()
+            .model(&gtk::StringList::new(&refs))
+            .valign(gtk::Align::Center)
+            .tooltip_text(crate::i18n::t("kb_layout_tooltip"))
+            .build();
+        layout_dd.set_selected(if explicit_now {
+            layout_now.index() + 1
+        } else {
+            0
+        });
+
+        top_bar.append(
+            &gtk::Label::builder()
+                .label(crate::i18n::t("kb_layout_label"))
+                .css_classes(["dim-label"])
+                .build(),
+        );
+        top_bar.append(&layout_dd);
+
+        let da_layout = drawing_area.clone();
+        let layout_labels_c = layout_labels.clone();
+        layout_dd.connect_selected_notify(move |dd| {
+            let picked = match dd.selected() {
+                0 => KeyboardLayout::detect_system(),
+                n => KeyboardLayout::from_index(n - 1),
+            };
+            *layout_labels_c.borrow_mut() = picked.keycap_labels();
+            // Remember only an explicit choice; Auto stays automatic so it keeps
+            // following the desktop layout.
+            if dd.selected() == 0 {
+                save_keycap_layout_auto();
+            } else {
+                save_keycap_layout(picked);
+            }
+            da_layout.queue_draw();
+        });
+    }
+
     let layout_labels_draw = layout_labels.clone();
     let selected_draw = selected_keys.clone();
     let hovered_draw = hovered_key.clone();
