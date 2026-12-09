@@ -224,6 +224,7 @@ fn build_dock_proc_column(icon_path: &str, title: &str, bar_class: &str) -> Dock
         .orientation(gtk::Orientation::Horizontal)
         .spacing(10)
         .homogeneous(true)
+        .margin_start(10)
         .build();
 
     let make_stat = |lbl: &str, initial: &str| -> (gtk::Box, gtk::Label) {
@@ -619,11 +620,13 @@ fn build_proc_panel(
     // Hairline divider
     panel.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
-    // Inline 3-column metrics footer (Load | Power | Fan)
+    // Inline metrics footer (Load | Freq | Power | Fan). Nudged right so the
+    // group sits under the chart rather than flush with the panel edge.
     let metrics = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(16)
         .homogeneous(true)
+        .margin_start(10)
         .build();
 
     // Load column with slim bar
