@@ -75,19 +75,6 @@ fn save_keycap_layout_auto() {
     }
 }
 
-/// Label shown for the layout currently in effect (Auto or an explicit one).
-fn layout_label_text(explicit: bool, layout: KeyboardLayout) -> String {
-    if explicit {
-        layout.code().to_uppercase()
-    } else {
-        format!(
-            "{} ({})",
-            crate::i18n::t("kb_layout_auto"),
-            layout.code().to_uppercase()
-        )
-    }
-}
-
 pub fn build_interactive_keyboard(
     detected_mode: KeyboardMode,
     zone_colors: Rc<RefCell<Vec<String>>>,
@@ -601,11 +588,7 @@ pub fn build_interactive_keyboard(
         );
         // Index 0 is Auto, 1..=5 are the concrete layouts in enum order.
         let mut items = vec![auto_lbl];
-        items.extend(
-            ["EN", "DE", "TR-Q", "IT", "ES"]
-                .iter()
-                .map(|s| (*s).to_string()),
-        );
+        items.extend(KeyboardLayout::LABELS.iter().map(|s| (*s).to_string()));
         let refs: Vec<&str> = items.iter().map(|s| s.as_str()).collect();
         let layout_dd = gtk::DropDown::builder()
             .model(&gtk::StringList::new(&refs))
