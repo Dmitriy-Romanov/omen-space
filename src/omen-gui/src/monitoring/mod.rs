@@ -552,6 +552,7 @@ fn build_proc_panel(
     title: &str,
     model_spec: &str,
     bar_class: &str,
+    show_freq: bool,
 ) -> ProcPanelUI {
     let panel = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -679,6 +680,7 @@ fn build_proc_panel(
         .ellipsize(gtk::pango::EllipsizeMode::End)
         .build();
     freq_col.append(&freq_val);
+    freq_col.set_visible(show_freq);
 
     // Power column
     let pwr_col = gtk::Box::builder()
@@ -1220,12 +1222,15 @@ pub fn build_monitor_page() -> gtk::Box {
         "CPU",
         &specs.cpu_spec,
         "os-prog-cpu",
+        true,
     );
     let gpu_panel = build_proc_panel(
         &crate::asset_resolver::get_asset_path("gpu.svg"),
         "GPU",
         &specs.gpu_spec,
         "os-prog-gpu",
+        // No GPU clock is collected yet, so do not reserve a column for it.
+        false,
     );
 
     proc_row.append(&cpu_panel.container);
