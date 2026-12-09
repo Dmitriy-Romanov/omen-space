@@ -29,48 +29,61 @@ fn sync_parsed_rgb(keys: &[KeyGeom], key_colors: &HashMap<String, String>, parse
 
 pub type AnimCallback = Rc<dyn Fn(&str, f64)>;
 
+/// Colour slot / key id of the extra physical Settings key on OMEN MAX (8D88)
+/// boards. Mirrors the `(18, 98)` entry in the daemon's
+/// `LAMP_SLOT_OVERRIDES_OMEN_MAX` table (`src/omen-space-daemon/src/rgb/lamparray.rs`).
+/// The canvas only draws 98 keys, so this id never collides with one of them.
+const SETTINGS_KEY_SLOT: usize = 98;
+
+/// Display label that differs from the logical key name on this fork's board
+/// (OMEN MAX 16-ak0xxx, 8D88). The key map keeps generic names so shared code
+/// keeps working; only the printed label is fork-specific.
+fn physical_label(name: &str) -> Option<&'static str> {
+    match name {
+        // The physical key at this position is Copilot on 8D88.
+        "Menu" => Some("Copilot"),
+        _ => None,
+    }
+}
+
+fn settings_path() -> Option<std::path::PathBuf> {
+    std::env::var("HOME")
+        .ok()
+        .map(|home| std::path::PathBuf::from(home).join(".config/omenspace/settings.json"))
+}
+
 /// Keycap layout explicitly chosen by the user, if any.
 fn saved_keycap_layout() -> Option<KeyboardLayout> {
-    let home = std::env::var("HOME").ok()?;
-    let path = format!("{home}/.config/omenspace/settings.json");
+    keycap_layout_from_json()
+}
+
+fn keycap_layout_from_json() -> Option<KeyboardLayout> {
+    let path = settings_path()?;
     let text = std::fs::read_to_string(path).ok()?;
     let json: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let raw = json.get("keycap_layout").and_then(|v| v.as_str())?;
+    keycap_layout_from_value(&json)
+}
+
+fn keycap_layout_from_value(json: &serde_json::Value) -> Option<KeyboardLayout> {
+    let raw = json.get("keycap_layout")?.as_str()?;
     if raw.eq_ignore_ascii_case("auto") {
         return None;
     }
     Some(KeyboardLayout::from_saved(raw))
 }
 
-fn save_keycap_layout(layout: KeyboardLayout) {
-    let Ok(home) = std::env::var("HOME") else {
-        return;
-    };
-    let path = format!("{home}/.config/omenspace/settings.json");
-    if let Some(dir) = std::path::Path::new(&path).parent() {
+/// Persist the keycap-layout choice ("auto" for automatic detection).
+fn save_keycap_layout(value: serde_json::Value) {
+    let Some(path) = settings_path() else { return };
+    if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    let mut value: serde_json::Value = std::fs::read_to_string(&path)
+    let mut json: serde_json::Value = std::fs::read_to_string(&path)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| serde_json::json!({}));
-    value["keycap_layout"] = serde_json::json!(layout.code());
-    if let Ok(text) = serde_json::to_string_pretty(&value) {
-        let _ = std::fs::write(path, text);
-    }
-}
-
-fn save_keycap_layout_auto() {
-    let Ok(home) = std::env::var("HOME") else {
-        return;
-    };
-    let path = format!("{home}/.config/omenspace/settings.json");
-    let mut value: serde_json::Value = std::fs::read_to_string(&path)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| serde_json::json!({}));
-    value["keycap_layout"] = serde_json::json!("auto");
-    if let Ok(text) = serde_json::to_string_pretty(&value) {
+    json["keycap_layout"] = value;
+    if let Ok(text) = serde_json::to_string_pretty(&json) {
         let _ = std::fs::write(path, text);
     }
 }
@@ -198,8 +211,10 @@ pub fn build_interactive_keyboard(
     // Keycap labels (display only). The system layout is a good default, but it
     // describes what the keys *type*, not what is printed on them - a German
     // keyboard used with a us/ru layout would get US labels. An explicit choice
-    // therefore wins over detection.
-    let layout_now = saved_keycap_layout().unwrap_or_else(KeyboardLayout::detect_system);
+    // therefore wins over detection. The explicit choice (if any) is read here
+    // once and reused by the picker below, so the file is parsed only once.
+    let saved_layout = saved_keycap_layout();
+    let layout_now = saved_layout.unwrap_or_else(KeyboardLayout::detect_system);
     let layout_labels: Rc<RefCell<HashMap<String, String>>> =
         Rc::new(RefCell::new(layout_now.keycap_labels()));
 
@@ -490,9 +505,8 @@ pub fn build_interactive_keyboard(
         for (name, size_mult) in row_keys {
             let width = unit_size * *size_mult;
             if !name.is_empty() {
-                let display_name = if *name == "Menu" {
-                    // The physical key at this position is Copilot on 8D88.
-                    "Copilot"
+                let display_name = if let Some(label) = physical_label(name) {
+                    label
                 } else if *name == "Enter_num" {
                     "Ent"
                 } else if let Some(stripped) = name.strip_suffix("_R") {
@@ -540,18 +554,18 @@ pub fn build_interactive_keyboard(
         current_y += height + margin;
     }
 
-    // Extra Settings key. It uses colour slot 98 of the 104-key frame (the
-    // canvas only draws 98 keys), so no existing key id shifts. On the 8D88
-    // board the daemon maps that slot to the physical Settings key.
+    // Extra Settings key. It uses the SETTINGS_KEY_SLOT colour slot of the
+    // 104-key frame, so no existing key id shifts. On the 8D88 board the daemon
+    // maps that slot to the physical Settings key.
     {
         let settings_color = per_key_colors
             .borrow()
-            .get(98)
+            .get(SETTINGS_KEY_SLOT)
             .cloned()
             .unwrap_or_else(|| "#0099ED".to_string());
         key_colors.borrow_mut().insert("Settings".to_string(), settings_color);
         keys.push(KeyGeom {
-            id: 98,
+            id: SETTINGS_KEY_SLOT,
             name: "Settings".to_string(),
             display: "Settings".to_string(),
             x: 17.0 * unit_size,
@@ -590,7 +604,6 @@ pub fn build_interactive_keyboard(
     // concrete one overrides it, which is the only way to get German labels on a
     // German keyboard running a us/ru layout.
     {
-        let explicit_now = saved_keycap_layout().is_some();
         let auto_lbl = format!(
             "{} ({})",
             crate::i18n::t("kb_layout_auto"),
@@ -609,7 +622,7 @@ pub fn build_interactive_keyboard(
             .valign(gtk::Align::Center)
             .tooltip_text(crate::i18n::t("kb_layout_tooltip"))
             .build();
-        layout_dd.set_selected(if explicit_now {
+        layout_dd.set_selected(if saved_layout.is_some() {
             layout_now.index() + 1
         } else {
             0
@@ -633,11 +646,12 @@ pub fn build_interactive_keyboard(
             *layout_labels_c.borrow_mut() = picked.keycap_labels();
             // Remember only an explicit choice; Auto stays automatic so it keeps
             // following the desktop layout.
-            if dd.selected() == 0 {
-                save_keycap_layout_auto();
+            let value = if dd.selected() == 0 {
+                serde_json::json!("auto")
             } else {
-                save_keycap_layout(picked);
-            }
+                serde_json::json!(picked.code())
+            };
+            save_keycap_layout(value);
             da_layout.queue_draw();
         });
     }
