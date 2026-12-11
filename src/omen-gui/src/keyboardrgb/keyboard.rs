@@ -89,6 +89,8 @@ fn save_keycap_layout(value: serde_json::Value) {
 }
 
 /// Label shown for the layout currently in effect (Auto or an explicit one).
+/// Auto keeps the detected layout in brackets; an explicit choice shows only
+/// its code, so the picker reads "Auto (EN)" or "DE".
 fn layout_label_text(explicit: bool, layout: KeyboardLayout) -> String {
     if explicit {
         layout.code().to_uppercase()
@@ -563,11 +565,14 @@ pub fn build_interactive_keyboard(
             .get(SETTINGS_KEY_SLOT)
             .cloned()
             .unwrap_or_else(|| "#0099ED".to_string());
-        key_colors.borrow_mut().insert("Settings".to_string(), settings_color);
+        key_colors
+            .borrow_mut()
+            .insert("Settings".to_string(), settings_color);
         keys.push(KeyGeom {
             id: SETTINGS_KEY_SLOT,
             name: "Settings".to_string(),
             display: "Settings".to_string(),
+            zone: get_zone_for_key("Settings"),
             x: 17.0 * unit_size,
             y: 0.0,
             w: unit_size - margin,
@@ -604,18 +609,10 @@ pub fn build_interactive_keyboard(
     // concrete one overrides it, which is the only way to get German labels on a
     // German keyboard running a us/ru layout.
     {
-        let auto_lbl = format!(
-            "{} ({})",
-            crate::i18n::t("kb_layout_auto"),
-            KeyboardLayout::detect_system().code().to_uppercase()
-        );
+        let auto_lbl = layout_label_text(false, KeyboardLayout::detect_system());
         // Index 0 is Auto, 1..=5 are the concrete layouts in enum order.
         let mut items = vec![auto_lbl];
-        items.extend(
-            ["EN", "DE", "TR-Q", "IT", "ES"]
-                .iter()
-                .map(|s| (*s).to_string()),
-        );
+        items.extend(KeyboardLayout::LABELS.iter().map(|s| (*s).to_string()));
         let refs: Vec<&str> = items.iter().map(|s| s.as_str()).collect();
         let layout_dd = gtk::DropDown::builder()
             .model(&gtk::StringList::new(&refs))
