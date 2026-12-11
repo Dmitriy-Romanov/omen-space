@@ -1,190 +1,81 @@
-<div align="center">
-  <img src="images/omenspace.png" alt="OMEN Space Logo" width="110" />
+# Fork: OMEN MAX 16-ak0xxx (board 8D88)
 
-  # OMEN Space
+This is a **small personal fork** of [yunusemreyl/omen-space](https://github.com/yunusemreyl/omen-space)
+for one specific laptop: **HP OMEN MAX 16-ak0xxx, board ID 8D88**, Darfon keyboard
+`0d62:54bf`, German keycaps, 4-zone light bar.
 
-  **Native Linux hardware control center for HP OMEN, Victus & Transcend laptops.**  
-  Built from the ground up in **Rust** with **GTK4 & Libadwaita** for near-zero overhead.
+It is not a competing project. Almost everything that started here has been
+merged upstream — this fork is now **one GUI commit** on top of the latest
+release, plus documentation and tooling.
 
-  <p>
-    <a href="https://github.com/yunusemreyl/omen-space/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v2.8.1-e11d48?style=flat-square" alt="Release v2.8.1" />
-    </a>
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-GPL--3.0-10b981?style=flat-square" alt="License" />
-    </a>
-    <img src="https://img.shields.io/badge/Written%20in-Rust-f97316?style=flat-square" alt="Rust" />
-    <img src="https://img.shields.io/badge/UI-GTK4%20%2B%20Libadwaita-3b82f6?style=flat-square" alt="GTK4" />
-  </p>
+## What is left here (the delta)
 
-  <p>
-    <b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a>
-  </p>
+**One file, ~32 lines: `src/omen-gui/src/keyboardrgb/keyboard.rs`**
 
-  <br />
-  <img src="images/perf.png" width="92%" alt="OMEN Space — Performance & Pinned Telemetry Dock" />
-</div>
+1. **Settings key on the RGB canvas** — colour slot 98 of the 104-slot frame,
+   drawn at `x: 17.0 * unit_size` so it lines up with the numpad columns.
+   The daemon has mapped lamp → slot 98 for OMEN MAX boards since v2.4.x
+   (`LAMP_SLOT_OVERRIDES_OMEN_MAX`); only the drawing is fork-only.
+2. **`Copilot` label** where the key map says `Menu` — that is what is
+   physically printed on 8D88.
+3. **Top row aligned to the numpad columns** — `Del` spans 2 units and the
+   `("", 0.5)` spacers are dropped, so the function row sits over the number
+   row instead of drifting.
 
----
+Everything else in `git diff origin/main` is docs and `tools/`.
 
-## Overview
+## What was contributed upstream (no longer needed here)
 
-**OMEN Space** replaces bloated background utilities with a ~3 MB native Rust daemon and a responsive GTK4 desktop interface. It talks directly to HP WMI/ACPI interfaces, Embedded Controller (EC) registers, Intel RAPL / MSR, AMD Ryzen SMU, and USB HID lighting controllers over a privileged D-Bus service.
+| Work | Where it landed |
+| --- | --- |
+| HID LampArray per-key backend | #379, upstream |
+| Physical lamp calibration API | #379, upstream |
+| EN/DE keyboard layout selector | #378, upstream |
+| Lazy construction of secondary pages (startup) | #384, v2.4.0 |
+| Per-key colour presets (`Save as preset`) | #397, v2.6.0 |
+| Power-profile failures reported instead of hidden | #396, v2.6.0 |
+| Firmware `custom` profile read back as balanced | #400 |
+| Hardware-native LampArray grid rendering | #401, v2.6.2 |
+| GUI hardware-specs cache (18 s → 2 s startup) | #403, v2.6.3 |
 
-| Module | Capabilities |
-| :--- | :--- |
-| **Performance & Cooling** | `Eco`, `Balanced`, and `Performance` BIOS thermal profiles; compact **System PM** and **Battery Eco** header sync toggles (`TLP`/`auto-cpufreq` aware), software-smart `Auto` cooling, `Max` fan mode, independent CPU & GPU custom multi-point fan curves with one-click **New Preset** creation, **Delegate to EC**, fan dust-cleaning mode, and a boxless **pinned bottom telemetry dock** (`CPU`, `GPU`, `RAM`, `NVMe`, `Battery`). |
-| **System Monitor** | Segmented **Hardware \| Network** tabs with live power, modes, and **Network** throughput summary strip; 60-second **Power / Temp / Load** charts for CPU & GPU, drive/battery telemetry, firmware metadata (`OS`, `BIOS`, `EC`, `NVIDIA`), and opt-in **Network Booster** (`CAKE` lag reduction, game traffic priority, `Dual Force`, per-app bandwidth caps). |
-| **Power & Battery** | HP WMI `0x2B` / native battery charge limiter with hysteresis (`stop`/`start` thresholds, shutdown `hold` protection, one-shot 100% bypass), real-time Intel RAPL `PL1`/`PL2` power limits, `TCC Offset`, MSR undervolting (`UV_LOCK` detection), GPU Dynamic Boost (`cTGP`/`PPAB`), and AMD Ryzen SMU tuning. |
-| **Graphics Switcher (MUX & PRIME)** | Hardware-gated **Hybrid**, **Discrete (dGPU)**, **Advanced Optimus**, and **Integrated** switching backed by BIOS `/sys/devices/platform/hp-wmi/gpu_mux_supported_modes`, live display routing, passive `D3cold` state, and one-click Steam/app **PRIME Offload** launch copy. |
-| **RGB Studio** | 4-Zone OMEN, Single-Zone Victus, chassis Lightbar, Desktop RGB, and HID Per-Key RGB (Darfon `0d62:54bf` / `0d62:30bf` + Primax `0xFF13` McuSDK2) with daemon-hydrated preview, named per-key colour presets, physical lamp calibration, automatic OS keyboard layout detection (`EN`/`DE`/`TR-Q`/`IT`/`ES`), and low-latency animations. |
-| **Quick Control HUD (`Shift+F2`, configurable)** | Native Libadwaita floating overlay with keyboard shortcuts (`1–3`, `Q/W/E`), cross-device evdev hotkey support, and a live telemetry bar synchronized with the system tray and main GUI. |
-| **Unified Settings Hub** | Clean **General \| Updates \| Diagnostics** segmented hub with one-click GitHub **Full System Dump**, OTA + `fwupd` (LVFS) update checks, conflict detection, and per-app profiles. |
+## Kept for reference
 
----
+- `FORK-8D88.md` — what this fork is and why
+- `INSTALL-8D88.md` — install from scratch on a fresh Linux
+- `UPDATE-8D88.md` — how to update safely
+- `SYNC-UPSTREAM.md` — how to rebuild this fork on a newer upstream
+- `tools/update-build-info.sh` — **run this after every manual install**, or
+  the updater will report a phantom update
+- `tools/calibrate-lamps.py` — interactive 120-lamp calibration (drives the
+  daemon's `StartLampCalibration` / `SetLampColors` / `GetLampMap`)
+- `tools/keyboard-sprite.py` — draws sprites and a scroller on the keyboard
+  as a 6×20 display (`walk`, `text`, `show`)
 
-## Installation
+## Current state
 
-Run the one-line installer to automatically detect your distribution, install build dependencies, compile the workspace, and register the DKMS kernel drivers (`hp-wmi` & `hp-omen-extra`):
+- Base: upstream **v2.8.1** (`dd9080c`), branch `fork/8d88-v281`
+- Branch `main` tracks the latest rebuilt fork
+- Tags `checkpoint-YYYY-MM-DD[-vX.Y.Z]` mark each rebuild
+
+## Rebuilding on a newer upstream
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/yunusemreyl/omen-space/main/install.sh | sudo bash -s -- --stable
+git fetch origin                       # upstream
+git switch -c fork/8d88 origin/main
+git cherry-pick <settings-key-commit>  # expect a conflict in keyboard.rs
+git checkout <old-fork> -- tools/ FORK-8D88.md INSTALL-8D88.md UPDATE-8D88.md \
+    SYNC-UPSTREAM.md install-8d88.sh
+# KeyGeom gained a 'zone' field in v2.6.1 - the extra Settings key needs it:
+#   zone: get_zone_for_key("Settings"),
+cargo fmt --all && cargo clippy --all-targets -- -D warnings
+cargo test --release
 ```
 
-To track the latest commits directly from `main`:
+Upstream reformats `keyboard.rs` with rustfmt and lays `layout_def` out one key
+per line, so the top-row hunk will always conflict. Re-apply the three changes
+listed at the top.
 
-```bash
-curl -sSL https://raw.githubusercontent.com/yunusemreyl/omen-space/main/install.sh | sudo bash -s -- --canary
-```
+## Credit
 
-<details>
-<summary><b>Manual Build, Arch Linux (PKGBUILD), NixOS & Uninstall</b></summary>
-
-#### Manual Install (Ubuntu/Debian, Fedora, Arch, openSUSE)
-```bash
-git clone https://github.com/yunusemreyl/omen-space.git
-cd omen-space
-sudo ./setup.sh install
-```
-
-#### Arch Linux (`makepkg`)
-```bash
-git clone https://github.com/yunusemreyl/omen-space.git
-cd omen-space
-makepkg -si
-```
-
-#### NixOS (Flakes)
-```bash
-nix profile install github:yunusemreyl/omen-space
-```
-
-#### Update or Uninstall
-```bash
-sudo ./setup.sh update      # Pull latest changes, rebuild, and reinstall
-sudo ./setup.sh uninstall   # Remove daemon, UI, and DKMS modules cleanly
-```
-</details>
-
----
-
-## Interface Gallery
-
-<p align="center">
-  <img src="images/monitor.png" width="49%" alt="System Monitor" />
-  <img src="images/undervolt.png" width="49%" alt="Power & Battery" />
-</p>
-<p align="center">
-  <img src="images/mux.png" width="49%" alt="Graphics Switcher (MUX)" />
-  <img src="images/keyboard.png" width="49%" alt="RGB Studio" />
-</p>
-<p align="center">
-  <img src="images/appprofiles.png" width="49%" alt="Profile Manager" />
-  <img src="images/settings.png" width="49%" alt="Settings Hub" />
-</p>
-
-<details>
-<summary><b>More Views (Quick Control HUD, Updates, Diagnostics & Interactive CLI)</b></summary>
-<br />
-<p align="center">
-  <img src="images/updater.png" width="49%" alt="Settings — Updates" />
-  <img src="images/diagnostic.png" width="49%" alt="Settings — Diagnostics" />
-</p>
-<p align="center">
-  <img src="images/overlay.png" width="46%" alt="OMEN Quick Control HUD" />
-  <img src="images/cli.png" width="49%" alt="Interactive CLI" />
-</p>
-</details>
-
----
-
-## Architecture
-
-| Component | Role |
-| :--- | :--- |
-| **`omen-space-daemon`** | Root service (`systemd` & native `OpenRC`) managing WMI, ACPI, sysfs, EC, MSR/RAPL, and HID devices over D-Bus (`org.hp.omen.*`). |
-| **`omen-gui`** | Native GTK4 + Libadwaita desktop application with lazy page startup, scalable UI (`Ctrl+Shift+Plus` / `Minus`), and instant localization (**English**, **Türkçe**, **Español**, **简体中文**, **Italiano**). |
-| **`omen-overlay`** | Lightweight Quick Control HUD (default `Shift+F2`, configurable in Settings) synchronized in real time with the daemon and main GUI. |
-| **`omen-tray`** | StatusNotifierItem system tray applet for quick profile switching and background hotkey handling. |
-| **`omen-cli`** | Scriptable command-line interface and interactive TUI (`omen-cli system info`, `omen-cli overlay toggle`, `omen-cli system check-update`). |
-| **`hp-omen-extra`** | Custom DKMS kernel driver package (`hp-wmi` + `hp-omen-extra`) with Secure Boot MOK auto-signing (`.ko.xz`/`.ko.zst`) exposing fan PWM, thermal profiles, GPU TGP/PPAB, and RGB zones. |
-
----
-
-## What's New in v2.8.1
-
-- **Compact Performance Header Power Sync:** Replaced the stacked two-row power-sync `PreferencesGroup` with compact **System PM** and **Battery Eco** toggle pills inline with the **Performance Modes** heading, keeping full tooltips and automatic `TLP` / `auto-cpufreq` conflict handling.
-- **System Monitor `Hardware | Network` Split & Network Console:** Added a segmented **Hardware \| Network** header switcher, a live **Network** throughput cell in the top summary strip, progressive disclosure + status badges + one-click `omen-cli game-run` copy with toast feedback across 3 standalone Network cards, and `net_tab_box`-mapped gating for `SysMon.WatchNetwork` ICMP pings.
-- **RGB Studio Automatic Keyboard Layout Detection:** Removed the manual layout dropdown; `KeyboardLayout::detect_system()` detects `EN`, `DE`, `TR-Q`, `IT`, or `ES` automatically from GNOME/GTK, KDE `kxkbrc`, COSMIC, Hyprland/Sway/labwc, `/etc/default/keyboard` / `vconsole.conf`, and pure X11 sessions.
-- **Hybrid dGPU `D3cold` Wakeup Protection & Dependency Updates (`#468`–`#473`):** `omen-gui` and `omen-overlay` default `GSK_RENDERER=gl` on hybrid-graphics setups, while `omen-space-daemon` guards against waking sleeping dGPUs (`runtime_status` / suspended DRM checks and passive PCI/hwmon GPU metadata), alongside `zbus 5.19.0`, `evdev 0.13.2`, and updated `PKGBUILD` / `flake.nix`.
-
----
-
-## Previously in v2.8.0
-
-- **Linux Network Booster Suite (`#458`–`#464`, opt-in, contributed by [@EttoreCSenatore](https://github.com/EttoreCSenatore)):**
-  - **Network Monitor & Graphs (`#459`):** Physical adapters, live throughput, on-demand ICMP gateway/internet (`1.1.1.1`) latency/jitter/loss (`SysMon.WatchNetwork`), 3-minute Cairo history charts, and `omen-cli system network`.
-  - **Reduce Lag Under Load (`#460`):** Opt-in CAKE + IFB (`omen-ifb0`) anti-bufferbloat shaping with `diffserv4`, custom-qdisc protection, and automatic rollback/cleanup (`org.hp.omen.Network`, `omen-cli system lag-reduction`).
-  - **Game Traffic Priority & Automatic Detection (`#461`, `#464`):** Prioritises game traffic (DSCP CS4 + `ctinfo`) in an isolated `inet omen_space` nftables table; automatically detects Steam games (`app-steam-app*`) and Feral GameMode games from Heroic/Lutris/Hydra, plus an unprivileged `omen-cli game-run` wrapper fallback.
-  - **Per-App Usage & Bandwidth Limits (`#462`):** Live per-app rates via `app.slice` systemd units with configurable per-direction bandwidth caps (`omen-cli system apps` / `app-limit`).
-  - **Dual Force (`#463`):** IPv4 policy routing sending game connections over Ethernet and all other traffic over Wi-Fi, with VPN, `rp_filter=1`, and rule/table conflict safeguards (`omen-cli system dual-force`).
-- **Primax `0461:4F03` Reactive / Ripple Stuck-Key Fix (`#465`, `#385`, `#455`):** 1 ms HID chunk pacing, 40 FPS active typing pacing with instant wake from idle, and a 120 ms post-fade cache-bypassing settle refresh so faded keys never stay stuck lit.
-
----
-
-## Previously in v2.7.0
-
-- **Standard `/sys/class/leds` Driver Migration & Follow-ups (`#419`, `#442`, `#443`):** Migrates `hp-omen-extra` keyboard & lightbar RGB to `led-class-multicolor` (`hp::kbd_backlight`, `hp::kbd_zoned_backlight-{left,center,right,wasd}`, `hp::lightbar-0..3`) with 12 ms batched WMI flushes, restores KDE/GNOME keyboard brightness slider sync via `omen::kbd_backlight`, keeps 40 ms animation cadence, fixes per-key OMEN MAX (`8D88`/`8D42`/`8E9A`) lightbar routing, and updates `8D41` per-key HID driver gating (`#451`).
-- **Italian (`Italiano (IT)`) Localization & IT Keyboard Layout (`#454`):** Full `omen-gui` and `omen-overlay` Italian translations plus an `IT` physical keyboard layout in RGB Studio (contributed by [@has2903](https://github.com/has2903)).
-- **Interactive Custom Fan Curve Editing (`#456`):** Double-click to add points (2–16), right-click to remove points, and drag points horizontally & vertically between neighbours in both the Performance page and custom preset editor (contributed by [@has2903](https://github.com/has2903)).
-- **Channel-Aware Updater (`#447`, `#449`):** Separates `stable` (published release tags) and `canary` (`main` commits) update channels cleanly in `setup.sh`, `install.sh`, `omen-gui`, and `omen-space-daemon`, fetching from upstream rather than user forks and preserving local contributor tags.
-- **RGB, dGPU Power, Hotkey, Icon & Board Fixes (`#444`, `#445`, `#446`, `#448`, `#450`, `#452`, `#453`):** Refreshes static per-key `LampArray` colours every 1 s (`Fn` safety), fixes GUI crash when editing RGB while Off and preserves boot backlight state across desktop off, skips NVML polling when no clients are connected so dGPUs stay in `D3cold`, ignores Bluetooth AVRCP `KEY_PLAYCD` (`200`) on media devices, adds KDE/Breeze `Adwaita` icon fallback + replaces invalid icon names, relabels the Lightbar switch, and verifies OMEN 16 `8A4D`.
-
----
-
-## Previously in v2.6.4
-
-- **0 W CPU PL1/PL2 & 400 MHz Collapse Prevention & Auto-Recovery (`#435`, `#439`):** Excludes `8D40`, `8D3F`, `8EDF`, and `8F21` (alongside `8D2F`/`8EDD`/`8EEC`/`8EEF`) from firmware `0x29 / 0x00` default PL resets, removes `0x29 / 0x00` from boot init and the 90 s fan keep-alive, adds automatic Intel MSR `0x610` (`MSR_PKG_POWER_LIMIT`) 0 W collapse recovery + `disable_pl_default_actualization` latch, adds continuous daemon MSR & MMIO (`intel-rapl:0` / `intel-rapl-mmio:0`) recovery, and aligns `SetPowerLimits` live-bound parity with GUI/CLI error reporting.
-- **Device-Aware Undervolt, `PL1`/`PL2` & `TCC Offset` Slider Bounds (`#437`):** Populates `pl1_min_w`..`pl2_max_w` across all 105 board profiles (`boards.json`) and dynamically adapts GUI/daemon slider bounds and enforcement from board traits, CPU SKU, and live `intel-rapl` / `TCC Offset` / `k10temp` telemetry with interactive `PL1 <= PL2` coupling.
-- **Simplified Chinese (`简体中文 (ZH)`) Localization (`#436`) & 4-Language READMEs (`#438`):** Full `omen-gui` & `omen-overlay` translations contributed by [@Lusty1455](https://github.com/Lusty1455), alongside synchronized **English / Türkçe / Español / 简体中文** README documentation.
-- **Verified HyperX OMEN 16-ap1xxx (`8F21`, `#430`) & `8D40` Updates:** Adds `8F21` (`driver/hp-wmi.c` + `boards.json`) with `platform_profile`, Dynamic Boost (`gpu_tgp`/`gpu_ppab`), dual-fan WMI, MUX, and 4-zone RGB support, and updates `8D40` MUX/RGB/`F.14` BIOS metadata.
-- **`/sys/class/leds` Keyboard Backend (`#419`, `#431`), Battery Time Remaining, GUI Toasts (`#432`) & CLI RGB Fixes (`#433`):** Adds `led-class-multicolor` keyboard support with automatic `uleds` yield, smoothed `time_to_empty_min` / `time_to_full_min` battery estimates, `adw::ToastOverlay` + Pango fixes in `omen-gui`, and optional/preserved flags in `omen-cli rgb set-global` & `fetch`.
-
----
-
-## Documentation & Security
-
-- **[Changelog](CHANGELOG.md)** · **[Security Policy](SECURITY.md)**
-- **[Architecture Map](docs/architecture.md)** · **[Backend Daemon](docs/backend.md)** · **[Kernel Driver](docs/driver.md)** · **[GUI](docs/gui.md)** · **[CLI](docs/cli.md)** · **[Contributing](docs/CONTRIBUTING.md)**
-
----
-
-## Credits & License
-
-Licensed under the **GPL-3.0 License**.
-
-- **[yunusemreyl](https://github.com/yunusemreyl)** — Lead Developer
-- **[tuxov](https://github.com/tuxov)** — Kernel Module Lead
-- Community contributors: [@aloshy0](https://github.com/aloshy0), [@henfiber](https://github.com/henfiber), [@adrianatencia](https://github.com/adrianatencia), [@CodesRahul96](https://github.com/CodesRahul96), [@xcellsior](https://github.com/xcellsior), [@TitoTFP](https://github.com/TitoTFP), [@SafSaf0999](https://github.com/SafSaf0999), [@yijean34-source](https://github.com/yijean34-source), [@ManOfDiamond](https://github.com/ManOfDiamond), [@ASPRNG-PRGMR](https://github.com/ASPRNG-PRGMR), [@WoofahRayetCode](https://github.com/WoofahRayetCode), [@ktarxhun](https://github.com/ktarxhun), [@Dmitriy-Romanov](https://github.com/Dmitriy-Romanov), [@Megh-Rana](https://github.com/Megh-Rana), [@GarsGeekGM](https://github.com/GarsGeekGM), [@ShyVortex](https://github.com/ShyVortex), [@CrosserGamer](https://github.com/CrosserGamer), [@rayyanekaputra](https://github.com/rayyanekaputra), [@darmovys](https://github.com/darmovys), [@elsinoro](https://github.com/elsinoro), [@NotPittan](https://github.com/NotPittan), [@EttoreCSenatore](https://github.com/EttoreCSenatore), [@Lusty1455](https://github.com/Lusty1455), [@Alvaromarr](https://github.com/Alvaromarr), [@corruptnova](https://github.com/corruptnova), and [@has2903](https://github.com/has2903).
-
-*Disclaimer: OMEN Space is an independent open-source project and is not affiliated with or endorsed by HP Inc.*
+All the real work is [@yunusemreyl](https://github.com/yunusemreyl)'s. This fork
+only holds what is specific to one board.
