@@ -151,10 +151,34 @@ sudo ./setup.sh uninstall   # 干净移除守护进程、界面与 DKMS 模块
 
 ## 致谢与许可证
 
-基于 **GPL-3.0 许可证** 开源发布。
+### 核心团队与维护者
 
-- **[yunusemreyl](https://github.com/yunusemreyl)** — 项目主开发者
-- **[tuxov](https://github.com/tuxov)** — 内核模块负责人
-- 社区贡献者：[@aloshy0](https://github.com/aloshy0)、[@henfiber](https://github.com/henfiber)、[@adrianatencia](https://github.com/adrianatencia)、[@CodesRahul96](https://github.com/CodesRahul96)、[@xcellsior](https://github.com/xcellsior)、[@TitoTFP](https://github.com/TitoTFP)、[@SafSaf0999](https://github.com/SafSaf0999)、[@yijean34-source](https://github.com/yijean34-source)、[@ManOfDiamond](https://github.com/ManOfDiamond)、[@ASPRNG-PRGMR](https://github.com/ASPRNG-PRGMR)、[@WoofahRayetCode](https://github.com/WoofahRayetCode)、[@ktarxhun](https://github.com/ktarxhun)、[@Dmitriy-Romanov](https://github.com/Dmitriy-Romanov)、[@Megh-Rana](https://github.com/Megh-Rana)、[@GarsGeekGM](https://github.com/GarsGeekGM)、[@ShyVortex](https://github.com/ShyVortex)、[@CrosserGamer](https://github.com/CrosserGamer)、[@rayyanekaputra](https://github.com/rayyanekaputra)、[@darmovys](https://github.com/darmovys)、[@elsinoro](https://github.com/elsinoro)、[@NotPittan](https://github.com/NotPittan)、[@EttoreCSenatore](https://github.com/EttoreCSenatore)、[@Lusty1455](https://github.com/Lusty1455)、[@Alvaromarr](https://github.com/Alvaromarr)、[@corruptnova](https://github.com/corruptnova) 与 [@has2903](https://github.com/has2903)。
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/yunusemreyl"><img src="https://github.com/yunusemreyl.png?size=112" width="56" alt="yunusemreyl" /><br /><sub><b>yunusemreyl</b></sub></a><br /><sub>创始人兼首席开发者</sub></td>
+    <td align="center"><a href="https://github.com/EttoreCSenatore"><img src="https://github.com/EttoreCSenatore.png?size=112" width="56" alt="EttoreCSenatore" /><br /><sub><b>EttoreCSenatore</b></sub></a><br /><sub>项目维护者 (Maintainer)</sub></td>
+    <td align="center"><a href="https://github.com/tuxov"><img src="https://github.com/tuxov.png?size=112" width="56" alt="tuxov" /><br /><sub><b>tuxov</b></sub></a><br /><sub>内核模块负责人</sub></td>
+    <td align="center"><a href="https://github.com/ktarxhun"><img src="https://github.com/ktarxhun.png?size=112" width="56" alt="ktarxhun" /><br /><sub><b>ktarxhun</b></sub></a><br /><sub>核心成员</sub></td>
+    <td align="center"><a href="https://github.com/Dmitriy-Romanov"><img src="https://github.com/Dmitriy-Romanov.png?size=112" width="56" alt="Dmitriy-Romanov" /><br /><sub><b>Dmitriy-Romanov</b></sub></a><br /><sub>核心成员</sub></td>
+    <td align="center"><a href="https://github.com/has2903"><img src="https://github.com/has2903.png?size=112" width="56" alt="has2903" /><br /><sub><b>has2903</b></sub></a><br /><sub>问题分诊与本地化</sub></td>
+    <td align="center"><a href="https://github.com/Megh-Rana"><img src="https://github.com/Megh-Rana.png?size=112" width="56" alt="Megh-Rana" /><br /><sub><b>Megh-Rana</b></sub></a><br /><sub>问题分诊</sub></td>
+  </tr>
+</table>
 
+### 社区贡献者
+
+<a href="https://github.com/omenspace/omen-space/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=omenspace/omen-space" alt="OMEN Space 贡献者墙" />
+</a>
+
+<details>
+<summary><b>社区测试人员、译者与贡献者</b></summary>
+
+[@ManOfDiamond](https://github.com/ManOfDiamond)、[@WoofahRayetCode](https://github.com/WoofahRayetCode)、[@Lusty1455](https://github.com/Lusty1455)、[@xcellsior](https://github.com/xcellsior)、[@aloshy0](https://github.com/aloshy0)、[@henfiber](https://github.com/henfiber)、[@adrianatencia](https://github.com/adrianatencia)、[@CodesRahul96](https://github.com/CodesRahul96)、[@TitoTFP](https://github.com/TitoTFP)、[@SafSaf0999](https://github.com/SafSaf0999)、[@yijean34-source](https://github.com/yijean34-source)、[@ASPRNG-PRGMR](https://github.com/ASPRNG-PRGMR)、[@GarsGeekGM](https://github.com/GarsGeekGM)、[@ShyVortex](https://github.com/ShyVortex)、[@CrosserGamer](https://github.com/CrosserGamer)、[@rayyanekaputra](https://github.com/rayyanekaputra)、[@darmovys](https://github.com/darmovys)、[@elsinoro](https://github.com/elsinoro)、[@NotPittan](https://github.com/NotPittan)、[@Alvaromarr](https://github.com/Alvaromarr)、[@corruptnova](https://github.com/corruptnova)、[@bill-finan](https://github.com/bill-finan)、[@thatfrozenfrog](https://github.com/thatfrozenfrog) 与 [@ErenAkbar](https://github.com/ErenAkbar)。
+
+</details>
+
+### 许可证
+
+基于 **GPL-3.0 许可证** 开源发布。  
 *免责声明：OMEN Space 是一个独立的开源项目，与 HP Inc. 无任何关联，亦未获得 HP Inc. 的认可。*

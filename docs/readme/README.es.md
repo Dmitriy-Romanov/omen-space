@@ -104,7 +104,36 @@ Consulta el historial completo en [CHANGELOG.md](../../CHANGELOG.md).
 
 ---
 
-## Licencia
+## Créditos y Licencia
+
+### Equipo Principal y Mantenedores
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/yunusemreyl"><img src="https://github.com/yunusemreyl.png?size=112" width="56" alt="yunusemreyl" /><br /><sub><b>yunusemreyl</b></sub></a><br /><sub>Fundador y Desarrollador Principal</sub></td>
+    <td align="center"><a href="https://github.com/EttoreCSenatore"><img src="https://github.com/EttoreCSenatore.png?size=112" width="56" alt="EttoreCSenatore" /><br /><sub><b>EttoreCSenatore</b></sub></a><br /><sub>Mantenedor</sub></td>
+    <td align="center"><a href="https://github.com/tuxov"><img src="https://github.com/tuxov.png?size=112" width="56" alt="tuxov" /><br /><sub><b>tuxov</b></sub></a><br /><sub>Líder del Módulo del Kernel</sub></td>
+    <td align="center"><a href="https://github.com/ktarxhun"><img src="https://github.com/ktarxhun.png?size=112" width="56" alt="ktarxhun" /><br /><sub><b>ktarxhun</b></sub></a><br /><sub>Equipo Principal</sub></td>
+    <td align="center"><a href="https://github.com/Dmitriy-Romanov"><img src="https://github.com/Dmitriy-Romanov.png?size=112" width="56" alt="Dmitriy-Romanov" /><br /><sub><b>Dmitriy-Romanov</b></sub></a><br /><sub>Equipo Principal</sub></td>
+    <td align="center"><a href="https://github.com/has2903"><img src="https://github.com/has2903.png?size=112" width="56" alt="has2903" /><br /><sub><b>has2903</b></sub></a><br /><sub>Triaje y Traducción</sub></td>
+    <td align="center"><a href="https://github.com/Megh-Rana"><img src="https://github.com/Megh-Rana.png?size=112" width="56" alt="Megh-Rana" /><br /><sub><b>Megh-Rana</b></sub></a><br /><sub>Triaje</sub></td>
+  </tr>
+</table>
+
+### Colaboradores de la Comunidad
+
+<a href="https://github.com/omenspace/omen-space/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=omenspace/omen-space" alt="Colaboradores de OMEN Space" />
+</a>
+
+<details>
+<summary><b>Evaluadores, Traductores y Colaboradores de la Comunidad</b></summary>
+
+[@ManOfDiamond](https://github.com/ManOfDiamond), [@WoofahRayetCode](https://github.com/WoofahRayetCode), [@Lusty1455](https://github.com/Lusty1455), [@xcellsior](https://github.com/xcellsior), [@aloshy0](https://github.com/aloshy0), [@henfiber](https://github.com/henfiber), [@adrianatencia](https://github.com/adrianatencia), [@CodesRahul96](https://github.com/CodesRahul96), [@TitoTFP](https://github.com/TitoTFP), [@SafSaf0999](https://github.com/SafSaf0999), [@yijean34-source](https://github.com/yijean34-source), [@ASPRNG-PRGMR](https://github.com/ASPRNG-PRGMR), [@GarsGeekGM](https://github.com/GarsGeekGM), [@ShyVortex](https://github.com/ShyVortex), [@CrosserGamer](https://github.com/CrosserGamer), [@rayyanekaputra](https://github.com/rayyanekaputra), [@darmovys](https://github.com/darmovys), [@elsinoro](https://github.com/elsinoro), [@NotPittan](https://github.com/NotPittan), [@Alvaromarr](https://github.com/Alvaromarr), [@corruptnova](https://github.com/corruptnova), [@bill-finan](https://github.com/bill-finan), [@thatfrozenfrog](https://github.com/thatfrozenfrog) y [@ErenAkbar](https://github.com/ErenAkbar).
+
+</details>
+
+### Licencia
 
 Distribuido bajo la licencia **GPL-3.0**.  
 *OMEN Space es un proyecto independiente de código abierto y no está afiliado ni respaldado por HP Inc.*
