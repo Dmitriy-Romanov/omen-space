@@ -1,10 +1,12 @@
-# Default owner for everything in OMEN Space
-* @yunusemreyl
+# Default owners for OMEN Space
+* @yunusemreyl @omenspace/maintainers
 
-# Security-sensitive, build, and kernel paths
+# Security-sensitive workflows and installers (Org Owner only)
 /.github/ @yunusemreyl
 /setup.sh @yunusemreyl
 /install.sh @yunusemreyl
-/driver/ @yunusemreyl
-/data/ @yunusemreyl
-/src/omen-space-daemon/ @yunusemreyl
+
+# Core hardware, policy, and daemon paths
+/driver/ @yunusemreyl @omenspace/maintainers
+/data/ @yunusemreyl @omenspace/maintainers
+/src/omen-space-daemon/ @yunusemreyl @omenspace/maintainers
