@@ -180,6 +180,16 @@ pub fn rules_in_place(json: &str) -> bool {
         .all(|p| rules.iter().any(|r| r.priority == Some(*p)))
 }
 
+/// Whether our two tables still hold their default routes through the pair's
+/// devices (`ip -j -4 route show table 4410` / `4411`). The kernel deletes
+/// every route through a device when it goes down, our tables included, so
+/// after an Ethernet reconnect or a resume the rules can all be in place
+/// while table 4410 is empty and game traffic falls through to Wi-Fi.
+pub fn routes_in_place(game_json: &str, rest_json: &str, pair: &DualPair) -> bool {
+    let has = |json: &str, dev: &str| parse_default_routes(json).iter().any(|r| r.dev == dev);
+    has(game_json, &pair.wired.dev) && has(rest_json, &pair.wireless.dev)
+}
+
 /// Effective reverse-path filter mode of `dev`: the higher of `all` and the
 /// device's own setting (`/proc/sys/net/ipv4/conf/*/rp_filter`).
 pub fn rp_filter_mode(dev: &str) -> u32 {
@@ -197,6 +207,14 @@ fn s(v: &[&str]) -> Vec<String> {
 }
 
 /// `ip` commands that set up Dual Force for `pair`.
+///
+/// The table routes are `onlink`: gateway and device are copied from a
+/// default route the kernel already accepted in main, so there is nothing to
+/// re-check. Without it the kernel checks the gateway against the device's
+/// subnet route, and NetworkManager drops that route when its duplicate
+/// address check on Ethernet is answered by the machine's own Wi-Fi adapter
+/// (both on one LAN, `arp_ignore=0`). The table route was then refused with
+/// "Nexthop has invalid gateway" and retried every two seconds.
 pub fn apply_commands(pair: &DualPair) -> Vec<Vec<String>> {
     let route = |r: &DefaultRoute, table: u32| {
         s(&[
@@ -212,6 +230,7 @@ pub fn apply_commands(pair: &DualPair) -> Vec<Vec<String>> {
             r.prefsrc.as_deref().unwrap_or_default(),
             "table",
             &table.to_string(),
+            "onlink",
         ])
     };
     vec![
@@ -388,14 +407,27 @@ mod tests {
     }
 
     #[test]
+    fn routes_in_place_needs_both_tables() {
+        let p = select_pair(&parse_default_routes(ROUTES), &kinds).unwrap();
+        let game = r#"[{"dst":"default","gateway":"192.168.15.1","dev":"eno1","prefsrc":"192.168.15.9","flags":["onlink"]}]"#;
+        let rest = r#"[{"dst":"default","gateway":"192.168.15.1","dev":"wlan0","prefsrc":"192.168.15.4","flags":["onlink"]}]"#;
+        assert!(routes_in_place(game, rest, &p));
+        // Ethernet went down and came back: the kernel emptied table 4410.
+        assert!(!routes_in_place("[]", rest, &p));
+        assert!(!routes_in_place(game, "", &p));
+        // A route through the wrong device does not count.
+        assert!(!routes_in_place(rest, rest, &p));
+    }
+
+    #[test]
     fn commands_and_cleanup() {
         let p = select_pair(&parse_default_routes(ROUTES), &kinds).unwrap();
         let cmds: Vec<String> = apply_commands(&p).iter().map(|c| c.join(" ")).collect();
         assert_eq!(
             cmds,
             vec![
-                "-4 route replace default via 192.168.15.1 dev eno1 src 192.168.15.9 table 4410",
-                "-4 route replace default via 192.168.15.1 dev wlan0 src 192.168.15.4 table 4411",
+                "-4 route replace default via 192.168.15.1 dev eno1 src 192.168.15.9 table 4410 onlink",
+                "-4 route replace default via 192.168.15.1 dev wlan0 src 192.168.15.4 table 4411 onlink",
                 "-4 rule add pref 4400 lookup main suppress_prefixlength 0",
                 "-4 rule add pref 4401 fwmark 0x4f4d/0xffff lookup 4410",
                 "-4 rule add pref 4402 from 192.168.15.9 lookup 4410",

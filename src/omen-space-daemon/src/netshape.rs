@@ -420,7 +420,22 @@ impl Shaper {
             .runner
             .run("ip", &args(&["-j", "-4", "rule", "show"]))
             .unwrap_or_default();
-        if self.dual.as_ref() == Some(&pair) && netdual::rules_in_place(&rules) {
+        let table = |t: u32| {
+            self.runner
+                .run(
+                    "ip",
+                    &args(&["-j", "-4", "route", "show", "table", &t.to_string()]),
+                )
+                .unwrap_or_default()
+        };
+        if self.dual.as_ref() == Some(&pair)
+            && netdual::rules_in_place(&rules)
+            && netdual::routes_in_place(
+                &table(netdual::TABLE_GAME),
+                &table(netdual::TABLE_REST),
+                &pair,
+            )
+        {
             self.dual_error = None;
             return;
         }
