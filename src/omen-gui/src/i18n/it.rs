@@ -404,6 +404,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("updater_up_to_date_sub", "Stai usando l'ultima versione con le ultime correzioni dei driver"),
     ("updater_available_title", "Nuovo aggiornamento disponibile"),
     ("updater_available_sub", "Nuove funzioni, supporto per altri modelli e correzioni pronti da installare"),
+    ("updater_package_managed", "Installato dal pacchetto {pkg}. Aggiornalo con il gestore di pacchetti o l'helper AUR (ad esempio: {cmd})."),
     ("updater_reinstall_btn", "Reinstalla / ripara"),
     ("updater_update_now_btn", "Aggiorna ora"),
     ("updater_restart_app_btn", "Riavvia l'applicazione"),

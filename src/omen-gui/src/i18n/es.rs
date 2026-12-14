@@ -598,6 +598,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("updater_up_to_date_sub", "Ejecutando la última versión estable y parches de controladores"),
     ("updater_available_title", "Nueva actualización disponible"),
     ("updater_available_sub", "Nuevas funciones, ajustes de placa y correcciones de errores listas para instalar"),
+    ("updater_package_managed", "Instalado desde el paquete {pkg}. Actualízalo con tu gestor de paquetes o asistente de AUR (por ejemplo: {cmd})."),
     ("updater_reinstall_btn", "Reinstalar / Reparar"),
     ("updater_update_now_btn", "Actualizar ahora"),
     ("updater_restart_app_btn", "Reiniciar aplicación"),

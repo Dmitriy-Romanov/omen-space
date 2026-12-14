@@ -402,6 +402,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("updater_up_to_date_sub", "En son kararlı sürüm ve sürücü yamaları yüklü"),
     ("updater_available_title", "Yeni Güncelleme Mevcut"),
     ("updater_available_sub", "Yeni özellikler, anakart yamaları ve hata düzeltmeleri hazır"),
+    ("updater_package_managed", "{pkg} paketinden kuruldu. Paket yöneticiniz veya AUR yardımcınızla güncelleyin (örneğin: {cmd})."),
     ("updater_reinstall_btn", "Yeniden Kur / Onar"),
     ("updater_update_now_btn", "Şimdi Güncelle"),
     ("updater_restart_app_btn", "Uygulamayı Yeniden Başlat"),

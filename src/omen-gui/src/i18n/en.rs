@@ -404,6 +404,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("updater_up_to_date_sub", "Running the latest release and driver patches"),
     ("updater_available_title", "New Update Available"),
     ("updater_available_sub", "New features, board quirks, and bug fixes are ready to install"),
+    ("updater_package_managed", "Installed from the {pkg} package. Update it with your package manager or AUR helper (for example: {cmd})."),
     ("updater_reinstall_btn", "Reinstall / Repair"),
     ("updater_update_now_btn", "Update Now"),
     ("updater_restart_app_btn", "Restart Application"),

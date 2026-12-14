@@ -18,6 +18,10 @@ optdepends=(
 makedepends=('git' 'gcc' 'make' 'pkg-config' 'rust')
 provides=('omen-space')
 conflicts=('omen-space' 'hp-laptop-manager' 'omenctl')
+# makepkg's default 'lto' adds -flto to CFLAGS: the hidapi crate's static C
+# code then becomes GCC LTO bytecode the Rust link can't resolve (hid_* undefined).
+options=('!lto')
+install=omen-space.install
 source=('git+https://github.com/omenspace/omen-space.git')
 sha256sums=('SKIP')
 
@@ -49,6 +53,7 @@ package() {
   mkdir -p "$pkgdir/usr/share/icons/hicolor/512x512/apps"
   mkdir -p "$pkgdir/usr/share/omen-space/assets"
   mkdir -p "$pkgdir/etc/xdg/autostart"
+  mkdir -p "$pkgdir/usr/lib/modules-load.d"
 
   # Binaries
   cp target/release/omen-space-daemon "$pkgdir/usr/libexec/omen-space/"
@@ -92,6 +97,10 @@ EOF
   cp driver/hp-omen-extra.c "$_dkms_dir/"
   cp driver/Makefile "$_dkms_dir/"
   cp driver/dkms.conf "$_dkms_dir/"
+
+  # Load both drivers at boot (setup.sh writes the same list to
+  # /etc/modules-load.d/hp-omen-extra.conf, which takes precedence).
+  printf 'hp_wmi\nhp_omen_extra\n' > "$pkgdir/usr/lib/modules-load.d/hp-omen-extra.conf"
 
   # Set version in dkms.conf
   sed -i "s/PACKAGE_VERSION=.*/PACKAGE_VERSION=\"${pkgver}\"/" "$_dkms_dir/dkms.conf"

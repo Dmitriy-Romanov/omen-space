@@ -403,6 +403,7 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("updater_up_to_date_sub", "正在运行最新发行版与驱动补丁"),
     ("updater_available_title", "发现新版本"),
     ("updater_available_sub", "新功能、主板适配与错误修复已准备就绪"),
+    ("updater_package_managed", "通过 {pkg} 软件包安装。请使用包管理器或 AUR 助手更新（例如：{cmd}）。"),
     ("updater_reinstall_btn", "重新安装 / 修复"),
     ("updater_update_now_btn", "立即更新"),
     ("updater_restart_app_btn", "重启应用"),

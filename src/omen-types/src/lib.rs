@@ -3,6 +3,7 @@ use zbus::proxy;
 
 pub mod hotkey;
 pub mod i18n;
+pub mod package;
 pub mod settings_backup;
 
 /// Sampling availability is distinct from PCI runtime power state.

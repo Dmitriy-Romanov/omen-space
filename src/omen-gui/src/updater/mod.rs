@@ -378,11 +378,15 @@ pub(crate) fn build_embedded(
                 cb(Some(res.clone()));
             }
 
+            // Package installs (e.g. AUR omen-space-git) are updated by the
+            // package manager: no Update / Reinstall buttons here.
+            let package_managed = res.installed_package.is_some();
+
             if let Some(err) = res.error {
                 status_icon_c.set_icon_name(Some("dialog-warning-symbolic"));
                 status_row_c.set_title(i18n::t("update_failed"));
                 status_row_c.set_subtitle(&err);
-                reinstall_btn_c.set_visible(true);
+                reinstall_btn_c.set_visible(!package_managed);
                 update_now_btn_c.set_visible(false);
                 return;
             }
@@ -407,8 +411,15 @@ pub(crate) fn build_embedded(
                     )
                 };
                 status_row_c.set_title(&title);
-                status_row_c.set_subtitle(i18n::t("updater_available_sub"));
-                update_now_btn_c.set_visible(true);
+                match &res.installed_package {
+                    Some(pkg) => status_row_c.set_subtitle(
+                        &i18n::t("updater_package_managed")
+                            .replace("{pkg}", pkg)
+                            .replace("{cmd}", omen_types::package::update_command(pkg)),
+                    ),
+                    None => status_row_c.set_subtitle(i18n::t("updater_available_sub")),
+                }
+                update_now_btn_c.set_visible(!package_managed);
                 reinstall_btn_c.set_visible(false);
 
                 let (iv, is, rv, rs) = (
@@ -431,7 +442,7 @@ pub(crate) fn build_embedded(
                     res.remote_short
                 ));
                 update_now_btn_c.set_visible(false);
-                reinstall_btn_c.set_visible(true);
+                reinstall_btn_c.set_visible(!package_managed);
 
                 if !res.changelog.is_empty() {
                     let sub = format!("v{} • #{}", res.installed_ver, res.remote_short);
@@ -838,6 +849,7 @@ mod tests {
             update_available: true,
             changelog: String::new(),
             error: None,
+            installed_package: None,
         }
     }
 

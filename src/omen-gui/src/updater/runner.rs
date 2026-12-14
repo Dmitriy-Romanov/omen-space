@@ -27,6 +27,9 @@ pub(crate) struct RemoteUpdateCheck {
     pub(crate) update_available: bool,
     pub(crate) changelog: String,
     pub(crate) error: Option<String>,
+    /// System package this install came from (e.g. `omen-space-git` from the
+    /// AUR). Its package manager updates it, not this page.
+    pub(crate) installed_package: Option<String>,
 }
 
 static CACHED_UPDATE_CHECK: Mutex<Option<(Instant, RemoteUpdateCheck)>> = Mutex::new(None);
@@ -163,6 +166,12 @@ pub(crate) async fn check_github_updates_cached_async() -> RemoteUpdateCheck {
 }
 
 pub(crate) async fn check_github_updates_async() -> RemoteUpdateCheck {
+    let mut check = fetch_github_update_check().await;
+    check.installed_package = omen_types::package::installed_package();
+    check
+}
+
+async fn fetch_github_update_check() -> RemoteUpdateCheck {
     let (installed_ver, installed_sha, installed_short, update_channel) = resolve_installed_build();
     let is_canary = update_channel == "canary";
 
@@ -199,6 +208,7 @@ pub(crate) async fn check_github_updates_async() -> RemoteUpdateCheck {
                 error: Some(
                     "Could not verify the upstream commit. Retry the update check.".to_string(),
                 ),
+                installed_package: None,
             };
         }
         Err(_) => None,
@@ -219,6 +229,7 @@ pub(crate) async fn check_github_updates_async() -> RemoteUpdateCheck {
                     error: Some(
                         "Could not verify the upstream commit. Retry the update check.".to_string(),
                     ),
+                    installed_package: None,
                 };
             }
             _ => (installed_sha.clone(), String::new()),
@@ -261,6 +272,7 @@ pub(crate) async fn check_github_updates_async() -> RemoteUpdateCheck {
             error: Some(
                 "Could not verify the latest GitHub release. Retry the update check.".to_string(),
             ),
+            installed_package: None,
         };
     }
 
@@ -379,6 +391,7 @@ pub(crate) async fn check_github_updates_async() -> RemoteUpdateCheck {
                 })
             })
         },
+        installed_package: None,
     }
 }
 
@@ -569,6 +582,20 @@ pub(super) fn execute_update(
     on_update_state_changed: Option<Rc<dyn Fn(Option<RemoteUpdateCheck>)>>,
 ) {
     glib::spawn_future_local(async move {
+        // Never build setup.sh over a package's files; the buttons that start
+        // this are hidden for package installs, this is the backstop.
+        if let Some(pkg) = omen_types::package::installed_package() {
+            *is_updating.borrow_mut() = false;
+            ui.step_spinner.set_spinning(false);
+            ui.step_row.set_title(i18n::t("update_failed"));
+            ui.step_row.set_subtitle(
+                &i18n::t("updater_package_managed")
+                    .replace("{pkg}", &pkg)
+                    .replace("{cmd}", omen_types::package::update_command(&pkg)),
+            );
+            ui.check_btn.set_sensitive(true);
+            return;
+        }
         let mut cmd_builder = build_pkexec_update_command();
         let mut cmd = match cmd_builder
             .stdout(Stdio::piped())

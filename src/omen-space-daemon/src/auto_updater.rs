@@ -22,9 +22,21 @@ pub struct AppUpdateInfo {
     pub status_message: String,
     #[serde(default)]
     pub error: Option<String>,
+    /// The system package this install came from (e.g. `omen-space-git` from
+    /// the AUR). The package manager updates it; the in-app updater doesn't.
+    #[serde(default)]
+    pub installed_package: Option<String>,
 }
 
 pub struct AutoUpdateService;
+
+/// Message for an install that a system package manages.
+pub fn package_update_hint(package: &str) -> String {
+    format!(
+        "Omen Space is installed from the '{package}' package. Update it with your package manager or AUR helper (for example: {}).",
+        omen_types::package::update_command(package)
+    )
+}
 
 // ── Security tab step 7: where updates are built from ───────────────────────
 
@@ -208,8 +220,16 @@ impl AutoUpdateService {
                 commits_behind,
             );
 
+        let installed_package = omen_types::package::installed_package();
         let status_message = if let Some(error) = &error {
             error.clone()
+        } else if let (true, Some(pkg)) = (update_available, &installed_package) {
+            format!(
+                "New Omen Space version available (v{} • {}). {}",
+                latest_version.trim_start_matches('v'),
+                latest_short,
+                package_update_hint(pkg)
+            )
         } else if update_available {
             if semver_newer {
                 format!(
@@ -256,10 +276,22 @@ impl AutoUpdateService {
             download_url,
             status_message,
             error,
+            installed_package,
         }
     }
 
     pub async fn apply_update() -> String {
+        // A package install is updated by the package manager. Building
+        // setup.sh over the package's files would leave pacman's database
+        // describing files that are no longer the ones on disk.
+        if let Some(pkg) = omen_types::package::installed_package() {
+            info!("Not updating: installed from the '{pkg}' package");
+            return serde_json::json!({
+                "success": false,
+                "message": package_update_hint(&pkg),
+            })
+            .to_string();
+        }
         info!("Starting Omen Space application update...");
         let info = Self::check_for_updates().await;
         let update_channel = Self::resolve_update_channel();
@@ -645,6 +677,14 @@ mod tests {
         assert!(s.contains(&"/home/u".to_string()));
         assert!(s.contains(&"/home/u/omen-space/setup.sh".to_string()));
         assert!(s.contains(&"/home/u/omen-space/.git/config".to_string()));
+    }
+
+    #[test]
+    fn package_hint_names_the_package_and_devel_for_git() {
+        let git = package_update_hint("omen-space-git");
+        assert!(git.contains("'omen-space-git'") && git.contains("yay -Syu --devel"));
+        let stable = package_update_hint("omen-space");
+        assert!(stable.contains("yay -Syu)") && !stable.contains("--devel"));
     }
 
     #[test]
