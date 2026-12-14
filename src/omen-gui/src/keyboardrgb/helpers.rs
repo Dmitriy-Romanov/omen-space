@@ -810,6 +810,8 @@ impl KeyboardLayout {
                 ("Z", "Y"),
                 ("Y", "Z"),
                 ("/", "-"),
+                // The keypad separator key types a comma on a German layout.
+                ("._num", ","),
                 ("Del", "Entf"),
                 ("Ctrl", "Strg"),
                 ("Alt_R", "AltGr"),

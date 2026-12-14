@@ -162,6 +162,8 @@ impl TopRow {
         match (self, name) {
             // The key at this position is Copilot on 8D88.
             (Self::WithSettingsKey, "Menu") => Some("Copilot"),
+            // "Settings" does not fit in a one-unit key at this font size.
+            (Self::WithSettingsKey, "Settings") => Some("Sett."),
             _ => None,
         }
     }
@@ -572,28 +574,30 @@ pub fn build_interactive_keyboard(
                     name
                 };
 
-                let def_color = if detected_mode == KeyboardMode::Omen4Zone {
-                    zone_colors.borrow()[(get_zone_for_key(name) - 1) as usize].clone()
-                } else if detected_mode == KeyboardMode::Victus1Zone {
-                    zone_colors.borrow()[0].clone()
-                } else if detected_mode == KeyboardMode::PerKey {
-                    if global_idx < per_key_colors.borrow().len() {
-                        per_key_colors.borrow()[global_idx].clone()
-                    } else {
-                        "#0099ED".to_string()
-                    }
-                } else {
-                    "#0099ED".to_string()
-                };
-                key_colors.borrow_mut().insert(name.to_string(), def_color);
-
-                // The Settings key has no entry in the 104-key colour frame;
-                // it gets its own slot so per-key edits and presets round-trip.
+                // The daemon paints the keyboard from a 104-entry frame indexed
+                // in draw order, and its lamp tables (KEY_USAGES,
+                // LAMP_SLOT_OVERRIDES_OMEN_MAX) are numbered the same way. A
+                // board-specific extra key therefore must not take a frame slot:
+                // doing so shifts every key after it and paints each one with its
+                // neighbour's colour. It addresses a fixed slot instead.
                 let key_id = if *name == "Settings" {
                     SETTINGS_KEY_SLOT
                 } else {
                     global_idx
                 };
+
+                let def_color = if detected_mode == KeyboardMode::Omen4Zone {
+                    zone_colors.borrow()[(get_zone_for_key(name) - 1) as usize].clone()
+                } else if detected_mode == KeyboardMode::Victus1Zone {
+                    zone_colors.borrow()[0].clone()
+                } else if detected_mode == KeyboardMode::PerKey
+                    && key_id < per_key_colors.borrow().len()
+                {
+                    per_key_colors.borrow()[key_id].clone()
+                } else {
+                    "#0099ED".to_string()
+                };
+                key_colors.borrow_mut().insert(name.to_string(), def_color);
 
                 let k_height = if *name == "+_num" || *name == "Enter_num" {
                     height * 2.0 + margin
@@ -610,7 +614,10 @@ pub fn build_interactive_keyboard(
                     w: width - margin,
                     h: k_height,
                 });
-                global_idx += 1;
+                // Only keys that live in the frame advance its index.
+                if key_id == global_idx {
+                    global_idx += 1;
+                }
             }
             current_x += width;
         }
