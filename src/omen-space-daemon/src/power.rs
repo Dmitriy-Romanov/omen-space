@@ -600,6 +600,17 @@ impl PowerService {
         Ok(svc)
     }
 
+    /// Re-apply the configured power limits after waking from suspend, as at
+    /// startup. On the OMEN 15-ek0 (878A) the RAPL limits survive suspend,
+    /// but nothing guarantees that firmware keeps MSR 0x610 on every board,
+    /// and writing the configured values again is harmless.
+    pub async fn reapply_after_resume(&self) {
+        if self.config.lock().await.pl_enabled {
+            info!("Power: re-applying power limits after wake");
+        }
+        self.apply_startup_tuning().await;
+    }
+
     async fn apply_startup_tuning(&self) {
         let cfg = self.config.lock().await.clone();
         if cfg.pl_enabled {

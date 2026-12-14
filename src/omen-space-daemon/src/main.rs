@@ -84,7 +84,11 @@ async fn acquire_sleep_inhibitor(
     }
 }
 
-fn spawn_sleep_monitor(platform_service: platform::PlatformService) {
+fn spawn_sleep_monitor(
+    platform_service: platform::PlatformService,
+    power_service: power::PowerService,
+    undervolt_service: undervolt::UndervoltService,
+) {
     tokio::spawn(async move {
         let Ok(conn) = zbus::Connection::system().await else {
             warn!("BatteryLimiter: system bus unavailable for logind sleep monitor");
@@ -112,6 +116,12 @@ fn spawn_sleep_monitor(platform_service: platform::PlatformService) {
                 info!("PrepareForSleep(false) — reconciling battery charge limiter after wake...");
                 lock_fd = acquire_sleep_inhibitor(&proxy).await;
                 platform_service.resume_from_sleep().await;
+                // Firmware resets the TCC offset on wake (seen on 878A: 15 ->
+                // its own default 3), and may reset the voltage offsets and
+                // RAPL limits too. Without this the CPU kept the firmware
+                // target until the next reboot or a manual apply.
+                power_service.reapply_after_resume().await;
+                undervolt_service.reapply_after_resume().await;
             }
         }
     });
@@ -267,7 +277,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
     hotkey_monitor::HotkeyMonitor::start(_conn.clone());
 
     // Monitor systemd-logind PrepareForSleep so off-state hold & wake reconciliation work across suspend
-    spawn_sleep_monitor(platform_service.clone());
+    spawn_sleep_monitor(
+        platform_service.clone(),
+        power_service.clone(),
+        undervolt_service.clone(),
+    );
 
     info!("omen-space-daemon successfully registered all microservices & WMI diagnostic engines on D-Bus.");
 

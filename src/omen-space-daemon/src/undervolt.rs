@@ -447,6 +447,23 @@ impl UndervoltService {
         Ok(svc)
     }
 
+    /// Waking from suspend resets the voltage offsets (MSR 0x150) and the TCC
+    /// offset (MSR 0x1a2), like a boot does. Re-apply the saved values. The
+    /// crash guard stays armed from startup, so nothing else changes.
+    pub async fn reapply_after_resume(&self) {
+        if !self.available {
+            return;
+        }
+        let applied = self.apply_all_offsets().await;
+        if applied > 0 {
+            info!(
+                "Undervolt: re-applied {} voltage offset(s) after wake",
+                applied
+            );
+        }
+        self.restore_saved_tcc_offset().await;
+    }
+
     /// Re-apply the saved voltage offsets. Returns how many non-zero offsets
     /// were applied.
     async fn apply_all_offsets(&self) -> usize {
